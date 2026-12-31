@@ -5,7 +5,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
-  const user = getCurrentUser(request);
+  const user = await getCurrentUser(request);
   if (!user) {
     return Response.json({ error: "Sign in to view this order." }, { status: 401 });
   }

@@ -4,7 +4,7 @@ import { readJsonObject } from "@/lib/api";
 import {
   createPasswordHash,
   createSession,
-  demoStore,
+  createStoredUser,
   toPublicUser,
 } from "@/lib/demo-store";
 
@@ -30,10 +30,6 @@ export async function POST(request: NextRequest) {
   if (password.length < 8 || password.length > 128) {
     return Response.json({ error: "Password must be 8 to 128 characters." }, { status: 400 });
   }
-  if (demoStore.users.has(email)) {
-    return Response.json({ error: "An account with this email already exists." }, { status: 409 });
-  }
-
   const { salt, hash } = createPasswordHash(password);
   const user = {
     id: randomUUID(),
@@ -42,9 +38,12 @@ export async function POST(request: NextRequest) {
     passwordHash: hash,
     passwordSalt: salt,
   };
-  demoStore.users.set(email, user);
+  const created = await createStoredUser(user);
+  if (!created) {
+    return Response.json({ error: "An account with this email already exists." }, { status: 409 });
+  }
 
   const response = NextResponse.json({ user: toPublicUser(user) }, { status: 201 });
-  createSession(response, user.id);
+  await createSession(response, user.id);
   return response;
 }

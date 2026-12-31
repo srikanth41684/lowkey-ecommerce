@@ -1,4 +1,10 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
+import { getDatabase } from "@netlify/database";
 import type { NextRequest, NextResponse } from "next/server";
 
 export interface DemoUser {
@@ -7,14 +13,9 @@ export interface DemoUser {
   email: string;
 }
 
-interface StoredUser extends DemoUser {
+export interface StoredUser extends DemoUser {
   passwordHash: string;
   passwordSalt: string;
-}
-
-interface DemoSession {
-  userId: string;
-  expiresAt: number;
 }
 
 export interface ShippingAddress {
@@ -50,8 +51,6 @@ export interface DemoOrder {
 }
 
 interface DemoStore {
-  users: Map<string, StoredUser>;
-  sessions: Map<string, DemoSession>;
   orders: Map<string, DemoOrder>;
 }
 
@@ -61,8 +60,6 @@ declare global {
 
 function createStore(): DemoStore {
   return {
-    users: new Map(),
-    sessions: new Map(),
     orders: new Map(),
   };
 }
@@ -70,6 +67,48 @@ function createStore(): DemoStore {
 export const demoStore = (globalThis.lowkeyDemoStore ??= createStore());
 export const sessionCookieName = "lowkey_demo_session";
 const sessionMaxAge = 60 * 60 * 24 * 7;
+let database: ReturnType<typeof getDatabase> | undefined;
+
+function getDemoDatabase() {
+  if (database) return database;
+
+  const connectionString = process.env.DATABASE_URL?.trim();
+  database = connectionString
+    ? getDatabase({ connectionString })
+    : getDatabase();
+  return database;
+}
+
+function hashSessionToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export async function createStoredUser(user: StoredUser) {
+  const rows = await getDemoDatabase().sql<{ id: string }>`
+    INSERT INTO lowkey_demo_users
+      (id, name, email, password_hash, password_salt)
+    VALUES
+      (${user.id}, ${user.name}, ${user.email}, ${user.passwordHash}, ${user.passwordSalt})
+    ON CONFLICT (email) DO NOTHING
+    RETURNING id
+  `;
+  return rows.length === 1;
+}
+
+export async function getStoredUserByEmail(email: string) {
+  const rows = await getDemoDatabase().sql<StoredUser>`
+    SELECT
+      id,
+      name,
+      email,
+      password_hash AS "passwordHash",
+      password_salt AS "passwordSalt"
+    FROM lowkey_demo_users
+    WHERE email = ${email}
+    LIMIT 1
+  `;
+  return rows[0] ?? null;
+}
 
 export function createPasswordHash(password: string, salt = randomBytes(16).toString("hex")) {
   return {
@@ -94,29 +133,40 @@ export function toPublicUser(user: StoredUser): DemoUser {
   return { id: user.id, name: user.name, email: user.email };
 }
 
-export function getCurrentUser(request: NextRequest): DemoUser | null {
+export async function getCurrentUser(
+  request: NextRequest,
+): Promise<DemoUser | null> {
   const token = request.cookies.get(sessionCookieName)?.value;
   if (!token) return null;
 
-  const session = demoStore.sessions.get(token);
-  if (!session) return null;
-  if (session.expiresAt <= Date.now()) {
-    demoStore.sessions.delete(token);
-    return null;
-  }
+  const tokenHash = hashSessionToken(token);
+  const db = getDemoDatabase();
+  const rows = await db.sql<DemoUser>`
+    SELECT users.id, users.name, users.email
+    FROM lowkey_demo_sessions AS sessions
+    INNER JOIN lowkey_demo_users AS users ON users.id = sessions.user_id
+    WHERE sessions.token_hash = ${tokenHash}
+      AND sessions.expires_at > NOW()
+    LIMIT 1
+  `;
 
-  const user = Array.from(demoStore.users.values()).find(
-    (candidate) => candidate.id === session.userId,
-  );
-  return user ? toPublicUser(user) : null;
+  if (rows[0]) return rows[0];
+
+  await db.sql`
+    DELETE FROM lowkey_demo_sessions
+    WHERE token_hash = ${tokenHash}
+      AND expires_at <= NOW()
+  `;
+  return null;
 }
 
-export function createSession(response: NextResponse, userId: string) {
+export async function createSession(response: NextResponse, userId: string) {
   const token = randomBytes(32).toString("hex");
-  demoStore.sessions.set(token, {
-    userId,
-    expiresAt: Date.now() + sessionMaxAge * 1000,
-  });
+  const expiresAt = new Date(Date.now() + sessionMaxAge * 1000).toISOString();
+  await getDemoDatabase().sql`
+    INSERT INTO lowkey_demo_sessions (token_hash, user_id, expires_at)
+    VALUES (${hashSessionToken(token)}, ${userId}, ${expiresAt})
+  `;
   response.cookies.set(sessionCookieName, token, {
     httpOnly: true,
     maxAge: sessionMaxAge,
@@ -126,9 +176,17 @@ export function createSession(response: NextResponse, userId: string) {
   });
 }
 
-export function deleteSession(request: NextRequest, response: NextResponse) {
+export async function deleteSession(
+  request: NextRequest,
+  response: NextResponse,
+) {
   const token = request.cookies.get(sessionCookieName)?.value;
-  if (token) demoStore.sessions.delete(token);
+  if (token) {
+    await getDemoDatabase().sql`
+      DELETE FROM lowkey_demo_sessions
+      WHERE token_hash = ${hashSessionToken(token)}
+    `;
+  }
   response.cookies.set(sessionCookieName, "", {
     httpOnly: true,
     maxAge: 0,

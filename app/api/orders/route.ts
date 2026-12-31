@@ -21,7 +21,7 @@ function isString(value: unknown, minimum: number, maximum: number): value is st
 }
 
 export async function GET(request: NextRequest) {
-  const user = getCurrentUser(request);
+  const user = await getCurrentUser(request);
   if (!user) {
     return Response.json({ error: "Sign in to view your orders." }, { status: 401 });
   }
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const user = getCurrentUser(request);
+  const user = await getCurrentUser(request);
   if (!user) {
     return Response.json({ error: "Sign in before placing an order." }, { status: 401 });
   }

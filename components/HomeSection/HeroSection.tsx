@@ -13,7 +13,7 @@ export default function HeroSection() {
         <h1 className="mt-4 font-serif text-[clamp(2.35rem,10vw,4.25rem)] leading-[0.98] tracking-[-0.055em] text-[#350b17] sm:mt-5 sm:text-[68px] lg:text-[78px]">
           Simple rituals,
           <br />
-          <em className="font-normal text-[#986458]">lasting glow.</em>
+          <em className="font-normal text-[#986458]">lasting glow</em>
         </h1>
         <p className="mt-4 max-w-[390px] text-[13px] leading-6 text-[#70645d] sm:mt-5 sm:text-[14px] sm:leading-7">
           Face washes, serums and daily care, chosen to fit your routine — and

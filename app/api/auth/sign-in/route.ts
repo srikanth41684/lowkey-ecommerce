@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/api";
 import {
   createSession,
-  demoStore,
+  getStoredUserByEmail,
   toPublicUser,
   verifyPassword,
 } from "@/lib/demo-store";
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
       : "";
   const password =
     typeof parsed.data.password === "string" ? parsed.data.password : "";
-  const user = demoStore.users.get(email);
+  const user = await getStoredUserByEmail(email);
 
   if (
     !user ||
@@ -28,6 +28,6 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ user: toPublicUser(user) });
-  createSession(response, user.id);
+  await createSession(response, user.id);
   return response;
 }
