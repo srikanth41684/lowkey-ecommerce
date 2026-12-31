@@ -28,7 +28,7 @@ export default function Navbar() {
         <a className="nav-active" href="/">
           Home
         </a>
-        <a href="/shop">Shop</a>
+        <a href="/categories">Categories</a>
         <a href="/story">Our story</a>
       </nav>
 
