@@ -12,6 +12,7 @@ import {
 import type { Category, Product } from "@/lib/catalog";
 import { requestJson } from "@/lib/client-api";
 import type { DemoUser } from "@/lib/demo-store";
+import { getLocalUser, signOutLocally } from "@/lib/local-demo-store";
 
 interface CartEntry {
   productId: number;
@@ -158,34 +159,16 @@ export function StoreProvider({ children }: PropsWithChildren) {
   }, [cart, cartReady]);
 
   const refreshSession = useCallback(async () => {
-    try {
-      const result = await requestJson<{ user: DemoUser | null }>(
-        "/api/auth/session",
-        { cache: "no-store" },
-      );
-      setUser(result.user);
-      setAuthError("");
-      return result.user;
-    } catch (error) {
-      setAuthError(
-        error instanceof Error ? error.message : "Your session could not be checked.",
-      );
-      throw error;
-    } finally {
-      setAuthLoading(false);
-    }
+    const currentUser = getLocalUser();
+    setUser(currentUser);
+    setAuthError("");
+    return currentUser;
   }, []);
 
   useEffect(() => {
     let active = true;
-    void requestJson<{ user: DemoUser | null }>("/api/auth/session", {
-      cache: "no-store",
-    })
-      .then((result) => {
-        if (!active) return;
-        setUser(result.user);
-        setAuthError("");
-      })
+    void Promise.resolve()
+      .then(() => refreshSession())
       .catch((error: unknown) => {
         if (active) {
           setAuthError(
@@ -202,12 +185,10 @@ export function StoreProvider({ children }: PropsWithChildren) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshSession]);
 
   const signOut = useCallback(async () => {
-    await requestJson<{ success: boolean }>("/api/auth/sign-out", {
-      method: "POST",
-    });
+    signOutLocally();
     setUser(null);
     setAuthError("");
   }, []);

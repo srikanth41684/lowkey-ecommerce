@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import Footer from "../footer/Footer";
 import Navbar from "../navbar/Navbar";
 import { useStore } from "../store/StoreProvider";
-import { requestJson } from "@/lib/client-api";
+import { createLocalOrder } from "@/lib/local-demo-store";
 import { calculateShipping } from "@/lib/pricing";
 
 function formatPrice(amount: number) {
@@ -23,6 +23,7 @@ export default function CheckoutPage() {
     catalogError,
     catalogLoading,
     clearCart,
+    products,
     user,
   } = useStore();
   const [error, setError] = useState("");
@@ -40,27 +41,21 @@ export default function CheckoutPage() {
     const formData = new FormData(event.currentTarget);
 
     try {
-      const result = await requestJson<{
-        order: { id: string; trackingCode: string };
-      }>("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cartItems.map(({ productId, quantity }) => ({
-            productId,
-            quantity,
-          })),
-          shippingAddress: {
-            name: formData.get("name"),
-            phone: formData.get("phone"),
-            addressLine: formData.get("addressLine"),
-            city: formData.get("city"),
-            postalCode: formData.get("postalCode"),
-          },
-        }),
-      });
+      if (!user) throw new Error("Sign in before placing an order.");
+      const order = createLocalOrder(
+        user.id,
+        products,
+        cartItems.map(({ productId, quantity }) => ({ productId, quantity })),
+        {
+          name: String(formData.get("name") ?? ""),
+          phone: String(formData.get("phone") ?? ""),
+          addressLine: String(formData.get("addressLine") ?? ""),
+          city: String(formData.get("city") ?? ""),
+          postalCode: String(formData.get("postalCode") ?? ""),
+        },
+      );
       clearCart();
-      router.push(`/orders/${encodeURIComponent(result.order.id)}`);
+      router.push(`/orders/${encodeURIComponent(order.id)}`);
     } catch (submitError) {
       setError(
         submitError instanceof Error

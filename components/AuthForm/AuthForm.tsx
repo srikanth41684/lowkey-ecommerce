@@ -6,8 +6,7 @@ import { useState, type FormEvent } from "react";
 import Navbar from "../navbar/Navbar";
 import Footer from "../footer/Footer";
 import { useStore } from "../store/StoreProvider";
-import { requestJson } from "@/lib/client-api";
-import type { DemoUser } from "@/lib/demo-store";
+import { signInLocally, signUpLocally } from "@/lib/local-demo-store";
 
 export default function AuthForm({
   mode,
@@ -29,11 +28,11 @@ export default function AuthForm({
     setSubmitting(true);
 
     try {
-      await requestJson<{ user: DemoUser }>(`/api/auth/${mode}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
+      if (isSignUp) {
+        await signUpLocally(name, email, password);
+      } else {
+        await signInLocally(email, password);
+      }
       await refreshSession();
 
       const next = new URLSearchParams(window.location.search).get("next");
@@ -115,7 +114,8 @@ export default function AuthForm({
               />
               {isSignUp && (
                 <span className="text-xs text-[#77716C]">
-                  Use at least 8 characters. Demo accounts are stored in memory.
+                  Use at least 8 characters. Your demo account is saved in this
+                  browser.
                 </span>
               )}
             </label>
@@ -158,8 +158,8 @@ export default function AuthForm({
             </Link>
           </p>
           <p className="mt-5 rounded-lg bg-white/70 p-3 text-xs leading-5 text-[#77716C]">
-            Demo storefront only. Do not use a real password; accounts reset
-            when the server restarts.
+            Demo only. Do not use a real password; account data is stored in this
+            browser and is not secure or synced to other devices.
           </p>
         </div>
       </section>

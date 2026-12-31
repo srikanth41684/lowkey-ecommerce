@@ -6,7 +6,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import Footer from "../footer/Footer";
 import Navbar from "../navbar/Navbar";
 import { useStore } from "../store/StoreProvider";
-import { requestJson } from "@/lib/client-api";
+import {
+  getLocalOrderByTrackingCode,
+  getLocalOrderForUser,
+  getLocalOrders,
+} from "@/lib/local-demo-store";
 import type {
   DemoOrder,
   OrderItem,
@@ -100,13 +104,14 @@ export function OrdersPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading) return;
     let active = true;
-    void requestJson<{ orders: PublicOrder[] }>("/api/orders", {
-      cache: "no-store",
-    })
-      .then((result) => {
-        if (active) setOrders(result.orders);
+    void Promise.resolve()
+      .then(() => {
+        if (!active) return;
+        setLoading(true);
+        setError("");
+        setOrders(user ? getLocalOrders(user.id) : []);
       })
       .catch((requestError: unknown) => {
         if (active) {
@@ -219,14 +224,24 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading) return;
     let active = true;
-    void requestJson<{ order: PublicOrder }>(
-      `/api/orders/${encodeURIComponent(orderId)}`,
-      { cache: "no-store" },
-    )
-      .then((result) => {
-        if (active) setOrder(result.order);
+    void Promise.resolve()
+      .then(() => {
+        if (!active) return;
+        setLoading(true);
+        setError("");
+        const savedOrder = user
+          ? getLocalOrderForUser(orderId, user.id)
+          : null;
+        if (!savedOrder) {
+          setOrder(null);
+          if (user) setError("Order not found in this browser.");
+          return;
+        }
+        const { userId: _userId, ...publicOrder } = savedOrder;
+        void _userId;
+        setOrder(publicOrder);
       })
       .catch((requestError: unknown) => {
         if (active) {
@@ -380,11 +395,22 @@ export function TrackOrderPage({
   useEffect(() => {
     if (!initialCode) return;
     let active = true;
-    void requestJson<{ order: TrackedOrder }>(
-      `/api/orders/track/${encodeURIComponent(initialCode)}`,
-    )
-      .then((result) => {
-        if (active) setOrder(result.order);
+    void Promise.resolve()
+      .then(() => {
+        if (!active) return;
+        setLoading(true);
+        setError("");
+        const savedOrder = getLocalOrderByTrackingCode(initialCode);
+        if (!savedOrder) {
+          throw new Error("We couldn't find an order with that tracking code in this browser.");
+        }
+        setOrder({
+          id: savedOrder.id,
+          trackingCode: savedOrder.trackingCode,
+          status: savedOrder.status,
+          createdAt: savedOrder.createdAt,
+          items: savedOrder.items,
+        });
       })
       .catch((requestError: unknown) => {
         if (active) {
@@ -410,10 +436,17 @@ export function TrackOrderPage({
     setOrder(null);
 
     try {
-      const result = await requestJson<{ order: TrackedOrder }>(
-        `/api/orders/track/${encodeURIComponent(trackingCode.trim())}`,
-      );
-      setOrder(result.order);
+      const savedOrder = getLocalOrderByTrackingCode(trackingCode);
+      if (!savedOrder) {
+        throw new Error("We couldn't find an order with that tracking code in this browser.");
+      }
+      setOrder({
+        id: savedOrder.id,
+        trackingCode: savedOrder.trackingCode,
+        status: savedOrder.status,
+        createdAt: savedOrder.createdAt,
+        items: savedOrder.items,
+      });
     } catch (requestError) {
       setError(
         requestError instanceof Error
