@@ -1,73 +1,11 @@
 import Link from "next/link";
 import Icon from "../common/Icon";
 import Image from "next/image";
-
-const categories = {
-  success: true,
-  message: "Categories fetched successfully",
-  theme: {
-    primary: "#4A0718",
-    secondary: "#FFF1DC",
-    dark: "#111111",
-    background: "#F8F3EA",
-  },
-  data: [
-    {
-      id: 1,
-      name: "Serums",
-      slug: "serums",
-      description: "Targeted skincare for healthy, radiant skin.",
-      image: "/best-seller1.png",
-      imageAlt: "Premium serum bottle",
-      themeColor: "#4A0718",
-      status: "active",
-    },
-    {
-      id: 2,
-      name: "Cleansers",
-      slug: "cleansers",
-      description: "Gentle cleansing for fresh and clean skin.",
-      image: "/best-seller2.png",
-      imageAlt: "Minimal face cleanser",
-      themeColor: "#F8F3EA",
-      status: "active",
-    },
-    {
-      id: 3,
-      name: "Sun Care",
-      slug: "sun-care",
-      description: "Everyday sun protection and skin defence.",
-      image: "/best-seller3.png",
-      imageAlt: "Premium sunscreen",
-      themeColor: "#FFF1DC",
-      status: "active",
-    },
-    {
-      id: 4,
-      name: "Moisturisers",
-      slug: "moisturisers",
-      description: "Deep hydration for soft and nourished skin.",
-      image: "/lowkey_moisturisers.png",
-      imageAlt: "Luxury moisturising cream",
-      themeColor: "#F8F3EA",
-      status: "active",
-    },
-    {
-      id: 5,
-      name: "Body Care",
-      slug: "body-care",
-      description: "Complete body care for everyday nourishment.",
-      image: "/lowkey_body-care.png",
-      imageAlt: "Premium body lotion",
-      themeColor: "#4A0718",
-      status: "active",
-    },
-  ],
-};
+import { categories } from "../data/catalog";
 
 export default function HomeCategory() {
-  const activeCategories = categories?.data
-    ?.filter((category) => category.status === "active")
+  const activeCategories = categories
+    .filter((category) => category.status === "active")
     .slice(0, 3);
 
   return (
@@ -90,7 +28,7 @@ export default function HomeCategory() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {activeCategories?.map((category) => (
             <Link
-              href={`/categories/${category.slug}`}
+              href="/categories"
               key={category.id}
               className="group rounded-[24px] bg-[#f4e9e4] p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >

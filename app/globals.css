@@ -49,8 +49,15 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button {
-  color: inherit;
+@layer base {
+  button {
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 button:focus-visible,
@@ -61,11 +68,6 @@ select:focus-visible,
 summary:focus-visible {
   outline: 2px solid #a05a65;
   outline-offset: 3px;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
 }
 
 .announcement {

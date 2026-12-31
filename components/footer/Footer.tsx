@@ -14,9 +14,9 @@ const columns: Column[] = [
     title: "Main links",
     links: [
       { label: "Home", href: "/" },
-      { label: "Category", href: "/category" },
+      { label: "Categories", href: "/categories" },
       { label: "Our Story", href: "/story" },
-      { label: "About us", href: "/about" },
+      { label: "About us", href: "/story" },
     ],
   },
   {
@@ -116,7 +116,7 @@ export default function Footer() {
         </div>
 
         <div className="absolute right-[5.1cqw] bottom-0 left-[2.66cqw] flex h-[7cqw] items-center justify-between border-t border-[#ddd0c6] text-[14px] text-[#6b5358] @max-[800px]:static @max-[800px]:h-auto @max-[800px]:flex-wrap @max-[800px]:gap-2 @max-[800px]:px-5 @max-[800px]:py-4 @max-[800px]:text-[13px]">
-          <span>© {new Date().getFullYear()} LOWKEY. All rights reserved.</span>
+          <span>© 2026 LOWKEY. All rights reserved.</span>
           <span>
             Made by{" "}
             <strong className="font-medium text-[#2a070e]">Srikanth</strong>

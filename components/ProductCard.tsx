@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import type { Product } from "./data/catalog";
 
 export default function ProductCard({
   product,
   onAddToCart,
 }: {
-  product: any;
-  onAddToCart: (product: any) => void;
+  product: Product;
+  onAddToCart: (product: Product) => void;
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
 

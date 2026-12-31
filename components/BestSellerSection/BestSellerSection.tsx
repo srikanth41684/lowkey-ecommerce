@@ -3,64 +3,10 @@
 import Link from "next/link";
 import Icon from "../common/Icon";
 import ProductCard from "../ProductCard";
-
-export const bestSellers = {
-  success: true,
-  message: "Best sellers fetched successfully",
-  data: [
-    {
-      id: 1,
-      name: "Radiance Serum",
-      slug: "radiance-serum",
-      description: "Reveal your natural glow with every drop.",
-      image: "/best-seller1.png",
-      imageAlt: "LOWKEY Radiance Serum",
-      price: 1299,
-      originalPrice: 1599,
-      currency: "INR",
-      rating: 4.8,
-      reviews: 12000,
-      badge: "Best Seller",
-      category: "Serums",
-      status: "active",
-    },
-    {
-      id: 2,
-      name: "Gentle Cleanser",
-      slug: "gentle-cleanser",
-      description: "Purify and refresh your skin gently.",
-      image: "/best-seller2.png",
-      imageAlt: "LOWKEY Gentle Cleanser",
-      price: 999,
-      originalPrice: 1299,
-      currency: "INR",
-      rating: 4.7,
-      reviews: 8000,
-      badge: "Best Seller",
-      category: "Cleansers",
-      status: "active",
-    },
-    {
-      id: 3,
-      name: "Sun Care SPF 50+",
-      slug: "sun-care-spf-50",
-      description: "Shield your skin from harmful UV rays.",
-      image: "/best-seller3.png",
-      imageAlt: "LOWKEY Sun Care SPF 50+",
-      price: 1199,
-      originalPrice: 1499,
-      currency: "INR",
-      rating: 4.8,
-      reviews: 6000,
-      badge: "Best Seller",
-      category: "Sun Care",
-      status: "active",
-    },
-  ],
-};
+import { bestSellers } from "../data/catalog";
 
 export default function BestSellerSection() {
-  const handleAddToCart = (product: any) => {
+  const handleAddToCart = (product: (typeof bestSellers)[number]) => {
     console.log("Added to cart:", product);
   };
 
@@ -79,7 +25,7 @@ export default function BestSellerSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {bestSellers.data.map((product) => (
+        {bestSellers.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
