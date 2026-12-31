@@ -1,5 +1,12 @@
 import { Suspense } from "react";
+import { createPageMetadata } from "@/lib/metadata";
 import { OrderDetailsPage } from "@/components/OrderPages/OrderPages";
+
+export const metadata = createPageMetadata(
+  "Order Details",
+  "Review the items and delivery status for your LOWKEY order.",
+  { noIndex: true },
+);
 
 interface PageProps {
   params: Promise<{ orderId: string }>;

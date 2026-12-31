@@ -1,5 +1,12 @@
 import { Suspense } from "react";
+import { createPageMetadata } from "@/lib/metadata";
 import { TrackOrderPage } from "@/components/OrderPages/OrderPages";
+
+export const metadata = createPageMetadata(
+  "Order Tracking",
+  "Check the latest shipping progress for your LOWKEY order.",
+  { noIndex: true },
+);
 
 interface PageProps {
   params: Promise<{ trackingCode: string }>;
