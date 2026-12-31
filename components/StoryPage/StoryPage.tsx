@@ -29,13 +29,13 @@ export default function StoryPage() {
     <main>
       <Navbar />
 
-      <div className="mx-auto max-w-[1260px] px-5 pb-16 sm:px-7 lg:px-0">
-        <section className="relative mt-5 grid min-h-[500px] overflow-hidden rounded-[28px] bg-[#f4e9e4] sm:mt-8 md:grid-cols-2">
-          <div className="relative z-10 flex flex-col justify-center px-7 py-12 sm:px-10 lg:px-16">
+      <div className="mx-auto max-w-[1260px] px-5 pb-16 sm:px-7 xl:px-0">
+        <section className="relative mt-4 grid overflow-hidden rounded-[24px] bg-[#f4e9e4] sm:mt-8 sm:rounded-[28px] md:min-h-[500px] md:grid-cols-2">
+          <div className="relative z-10 flex flex-col justify-center px-6 py-9 sm:px-10 sm:py-12 lg:px-16">
             <p className="text-[10px] font-semibold tracking-[0.2em] text-[#88645c]">
               A LITTLE ABOUT US
             </p>
-            <h1 className="mt-5 font-serif text-5xl leading-[0.98] tracking-[-0.05em] text-[#350b17] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 font-serif text-[clamp(2.25rem,9vw,3.5rem)] leading-[0.98] tracking-[-0.05em] text-[#350b17] sm:mt-5 sm:text-6xl lg:text-7xl">
               Skincare,
               <br />
               <em className="font-normal text-[#986458]">made simple.</em>
@@ -51,7 +51,7 @@ export default function StoryPage() {
               Explore our categories <span aria-hidden="true">↗</span>
             </Link>
           </div>
-          <div className="relative min-h-[320px] md:min-h-full">
+          <div className="relative min-h-[230px] sm:min-h-[320px] md:min-h-full">
             <Image
               src="/hero-right.png"
               alt="LOWKEY daily skincare essentials"
@@ -63,7 +63,7 @@ export default function StoryPage() {
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-5xl gap-6 py-16 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-12">
+        <section className="mx-auto grid max-w-5xl gap-5 py-12 sm:gap-6 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-12">
           <div>
             <p className="text-[10px] font-semibold tracking-[0.2em] text-[#88645c]">
               THE LOWKEY WAY
@@ -123,7 +123,7 @@ export default function StoryPage() {
           </div>
         </section>
 
-        <section className="py-16 text-center sm:py-20">
+        <section className="px-2 py-12 text-center sm:px-0 sm:py-20">
           <p className="text-[10px] font-semibold tracking-[0.2em] text-[#88645c]">
             YOUR ROUTINE, YOUR WAY
           </p>

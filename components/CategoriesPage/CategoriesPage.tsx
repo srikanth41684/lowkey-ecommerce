@@ -6,24 +6,35 @@ import { useState } from "react";
 import Footer from "../footer/Footer";
 import Navbar from "../navbar/Navbar";
 import ProductCard from "../ProductCard";
-import { bestSellers, categories } from "../data/catalog";
+import { useStore } from "../store/StoreProvider";
 
 export default function CategoriesPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [cartCount, setCartCount] = useState(0);
-  const [cartMessage, setCartMessage] = useState("");
-
+  const {
+    cartCount,
+    categories,
+    catalogError,
+    catalogLoading,
+    productSearch,
+    products,
+    setProductSearch,
+  } = useStore();
+  const normalizedSearch = productSearch.trim().toLowerCase();
   const activeCategories = categories.filter(
     (category) => category.status === "active",
   );
-  const visibleProducts = bestSellers.filter(
+  const visibleProducts = products.filter(
     (product) =>
       product.status === "active" &&
       (selectedCategory === "all" ||
         product.category.toLowerCase() ===
           activeCategories
             .find((category) => category.slug === selectedCategory)
-            ?.name.toLowerCase()),
+            ?.name.toLowerCase()) &&
+      (!normalizedSearch ||
+        `${product.name} ${product.description} ${product.category}`
+          .toLowerCase()
+          .includes(normalizedSearch)),
   );
   const currentCategory = activeCategories.find(
     (category) => category.slug === selectedCategory,
@@ -39,22 +50,17 @@ export default function CategoriesPage() {
     document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function addToCart(product: (typeof bestSellers)[number]) {
-    setCartCount((count) => count + 1);
-    setCartMessage(`${product.name} added to your bag.`);
-  }
-
   return (
     <main>
       <Navbar />
 
-      <div className="mx-auto max-w-[1260px] px-5 pb-16 sm:px-7 lg:px-0">
-        <section className="relative mt-5 grid min-h-[300px] overflow-hidden rounded-[28px] bg-[#f4e9e4] sm:mt-8 md:grid-cols-[1fr_0.8fr]">
-          <div className="relative z-10 flex flex-col justify-center px-7 py-10 sm:px-10 lg:px-14">
+      <div className="mx-auto max-w-[1260px] px-5 pb-16 sm:px-7 xl:px-0">
+        <section className="relative mt-4 grid overflow-hidden rounded-[24px] bg-[#f4e9e4] sm:mt-8 sm:rounded-[28px] md:min-h-[300px] md:grid-cols-[1fr_0.8fr]">
+          <div className="relative z-10 flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
             <p className="text-[10px] font-semibold tracking-[0.2em] text-[#88645c]">
               FIND YOUR EVERYDAY ESSENTIALS
             </p>
-            <h1 className="mt-4 font-serif text-5xl leading-[0.98] tracking-[-0.05em] text-[#350b17] sm:text-6xl">
+            <h1 className="mt-4 font-serif text-[clamp(2.25rem,9vw,3.5rem)] leading-[0.98] tracking-[-0.05em] text-[#350b17] sm:text-6xl">
               Care for your
               <br />
               <em className="font-normal text-[#986458]">kind of day.</em>
@@ -64,7 +70,7 @@ export default function CategoriesPage() {
               daily glow.
             </p>
           </div>
-          <div className="relative min-h-[220px] md:min-h-full">
+          <div className="relative min-h-[205px] sm:min-h-[260px] md:min-h-full">
             <Image
               src="/hero-right.png"
               alt="LOWKEY skincare for everyday routines"
@@ -89,12 +95,22 @@ export default function CategoriesPage() {
               </h2>
             </div>
             <p className="text-sm text-[#77716C]">
-              {activeCategories.length} ways to build your routine
+              {catalogLoading
+                ? "Loading categories…"
+                : `${activeCategories.length} ways to build your routine`}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {activeCategories.map((category, index) => (
+            {catalogError ? (
+              <p className="text-sm text-red-800 sm:col-span-2 lg:col-span-3" role="alert">
+                Categories could not be loaded: {catalogError}
+              </p>
+            ) : catalogLoading ? (
+              <p className="text-sm text-[#77716C] sm:col-span-2 lg:col-span-3" role="status">
+                Loading categories…
+              </p>
+            ) : activeCategories.map((category, index) => (
               <button
                 key={category.id}
                 id={category.slug}
@@ -154,7 +170,11 @@ export default function CategoriesPage() {
                 id="products-heading"
                 className="mt-2 font-serif text-3xl text-[#4A0718] sm:text-4xl"
               >
-                {currentCategory ? currentCategory.name : "Customer favourites"}
+                {normalizedSearch
+                  ? `Search results for “${productSearch.trim()}”`
+                  : currentCategory
+                    ? currentCategory.name
+                    : "Customer favourites"}
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -193,21 +213,35 @@ export default function CategoriesPage() {
               Bag: {cartCount} {cartCount === 1 ? "item" : "items"}
             </p>
           )}
-          {cartMessage && (
-            <p className="sr-only" role="status" aria-live="polite">
-              {cartMessage}
+          {catalogError ? (
+            <p className="text-sm text-red-800" role="alert">
+              Products could not be loaded: {catalogError}
             </p>
-          )}
-
-          {visibleProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          ) : catalogLoading ? (
+            <p className="text-sm text-[#77716C]" role="status">
+              Loading products…
+            </p>
+          ) : visibleProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {visibleProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAddToCart={addToCart}
-                />
+                <ProductCard key={product.id} product={product} />
               ))}
+            </div>
+          ) : normalizedSearch ? (
+            <div className="rounded-[22px] bg-[#f4e9e4] px-6 py-10 text-center sm:py-14">
+              <h3 className="font-serif text-2xl text-[#4A0718]">
+                No products found
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#77716C]">
+                Try a different search or browse all of our favourites.
+              </p>
+              <button
+                type="button"
+                onClick={() => setProductSearch("")}
+                className="mt-5 rounded-full bg-[#4A0718] px-5 py-3 text-sm text-white transition-colors hover:bg-[#651a2c]"
+              >
+                Clear search
+              </button>
             </div>
           ) : (
             <div className="rounded-[22px] bg-[#f4e9e4] px-6 py-10 text-center sm:py-14">

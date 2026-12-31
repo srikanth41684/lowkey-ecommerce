@@ -49,8 +49,8 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="mx-auto max-w-[1260px] pt-[80px]">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <section className="mx-auto max-w-[1260px] px-4 pt-14 sm:px-6 sm:pt-20 xl:px-0">
+      <div className="mx-auto grid max-w-7xl gap-7 sm:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         {/* Left Content */}
         <div>
           <div className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-[3px] text-[#4A0718]">
@@ -58,9 +58,9 @@ export default function FAQSection() {
             FAQS
           </div>
 
-          <h2 className="max-w-lg font-serif text-5xl leading-[1.12] text-[#4A0718]">
-            Common questions
-            <br />
+          <h2 className="max-w-lg font-serif text-[clamp(2rem,8vw,3rem)] leading-[1.08] text-[#4A0718] sm:text-5xl">
+            Common questions{" "}
+            <br className="hidden sm:block" />
             clear expert answers
           </h2>
 
@@ -89,9 +89,9 @@ export default function FAQSection() {
                   type="button"
                   onClick={() => toggleFAQ(faq.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-5 px-5 py-6 text-left md:px-6"
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-4 text-left sm:gap-5 sm:px-6 sm:py-6"
                 >
-                  <span className="text-base font-medium text-[#111111] md:text-xl">
+                  <span className="text-sm font-medium leading-6 text-[#111111] sm:text-lg">
                     {faq.question}
                   </span>
 
@@ -109,7 +109,7 @@ export default function FAQSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="px-5 pb-7 text-sm leading-relaxed text-[#55514C] md:px-6 md:text-base">
+                    <p className="px-4 pb-6 text-sm leading-relaxed text-[#55514C] sm:px-6 sm:pb-7 sm:text-base">
                       {faq.answer}
                     </p>
                   </div>

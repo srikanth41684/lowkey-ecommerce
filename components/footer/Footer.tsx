@@ -16,7 +16,8 @@ const columns: Column[] = [
       { label: "Home", href: "/" },
       { label: "Categories", href: "/categories" },
       { label: "Our Story", href: "/story" },
-      { label: "About us", href: "/story" },
+      { label: "My orders", href: "/orders" },
+      { label: "Track an order", href: "/track" },
     ],
   },
   {
@@ -40,7 +41,7 @@ const columns: Column[] = [
 
 export default function Footer() {
   return (
-    <footer className="mx-auto max-w-[1260px] bg-[#f4e9e4] rounded-t-4xl mt-[60px]">
+    <footer className="@container mx-4 mt-12 max-w-[1260px] rounded-t-[24px] bg-[#f4e9e4] sm:mx-6 sm:mt-[60px] sm:rounded-t-4xl lg:mx-auto">
       {/* Desktop positions follow a 1277 x 660 artboard; cqw keeps them in proportion */}
       <div className="relative aspect-[1277/611] overflow-hidden @max-[800px]:flex @max-[800px]:aspect-auto @max-[800px]:flex-col">
         <div className="absolute top-[3.4cqw] left-[2.66cqw] z-30 w-[35cqw] @max-[800px]:static @max-[800px]:w-auto @max-[800px]:px-5 @max-[800px]:pt-8">
@@ -75,7 +76,14 @@ export default function Footer() {
           className="absolute top-[3.6cqw] right-[50px] z-30 grid grid-cols-[11.8cqw_11.45cqw_auto] @max-[800px]:static @max-[800px]:grid-cols-2 @max-[800px]:gap-6 @max-[800px]:px-5 @max-[800px]:py-7"
         >
           {columns.map((col) => (
-            <div key={col.title}>
+            <div
+              className={
+                col.title === "Get in touch"
+                  ? "@max-[800px]:col-span-2"
+                  : undefined
+              }
+              key={col.title}
+            >
               {/* <h3 className="mb-[1.7cqw] text-[18px] font-medium whitespace-nowrap @max-[800px]:mb-3 @max-[800px]:text-lg">
                 {col.title}
               </h3> */}
@@ -84,7 +92,7 @@ export default function Footer() {
                   <li key={l.label}>
                     <Link
                       href={l.href}
-                      className="text-[16px] whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#480715] @max-[800px]:text-sm @max-[800px]:break-all @max-[800px]:whitespace-normal"
+                      className="text-[16px] whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#480715] @max-[800px]:text-sm @max-[800px]:break-words @max-[800px]:whitespace-normal"
                     >
                       {l.label}
                     </Link>

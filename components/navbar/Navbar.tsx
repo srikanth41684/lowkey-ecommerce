@@ -1,111 +1,209 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import Icon from "../common/Icon";
+import { useStore } from "../store/StoreProvider";
+
+function isActivePath(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export default function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const {
+    authLoading,
+    cartCount,
+    setProductSearch,
+    signOut,
+    user,
+  } = useStore();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
 
-  function jumpToShop(nextCategory?: string) {
-    if (nextCategory) setCategory(nextCategory);
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
+  function searchProducts(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setProductSearch(query.trim());
+    setMenuOpen(false);
+    router.push("/categories");
   }
+
+  async function handleSignOut() {
+    setSignOutError("");
+    try {
+      await signOut();
+      setMenuOpen(false);
+      router.push("/");
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : "Could not sign out.",
+      );
+    }
+  }
+
   return (
-    <header className={`site-header`}>
-      <a className="wordmark" href="/" aria-label="LOWKEY home">
+    <header className="site-header">
+      <Link className="wordmark" href="/" aria-label="LOWKEY home">
         <Image
-          className={`w-[100px] h-[50px]`}
+          className="h-[50px] w-[100px]"
           src="/lowkey-logo.jpeg"
           alt="LOWKEY"
           width={120}
           height={100}
         />
-      </a>
+      </Link>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        <a className="nav-active" href="/">
+        <Link
+          aria-current={isActivePath(pathname, "/") ? "page" : undefined}
+          className={isActivePath(pathname, "/") ? "nav-active" : undefined}
+          href="/"
+        >
           Home
-        </a>
-        <a href="/categories">Categories</a>
-        <a href="/story">Our story</a>
+        </Link>
+        <Link
+          aria-current={
+            isActivePath(pathname, "/categories") ? "page" : undefined
+          }
+          className={
+            isActivePath(pathname, "/categories") ? "nav-active" : undefined
+          }
+          href="/categories"
+        >
+          Categories
+        </Link>
+        <Link
+          aria-current={isActivePath(pathname, "/story") ? "page" : undefined}
+          className={isActivePath(pathname, "/story") ? "nav-active" : undefined}
+          href="/story"
+        >
+          Our story
+        </Link>
       </nav>
 
-      {/* {menuOpen && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          <a href="#home" onClick={() => setMenuOpen(false)}>
+      {menuOpen && (
+        <nav className="mobile-nav" aria-label="Main navigation">
+          <Link
+            aria-current={isActivePath(pathname, "/") ? "page" : undefined}
+            className={isActivePath(pathname, "/") ? "nav-active" : undefined}
+            href="/"
+            onClick={() => setMenuOpen(false)}
+          >
             Home
-          </a>
-          <a href="#shop" onClick={() => setMenuOpen(false)}>
-            Shop all products
-          </a>
-          <a href="#story" onClick={() => setMenuOpen(false)}>
+          </Link>
+          <Link
+            aria-current={
+              isActivePath(pathname, "/categories") ? "page" : undefined
+            }
+            className={
+              isActivePath(pathname, "/categories") ? "nav-active" : undefined
+            }
+            href="/categories"
+            onClick={() => setMenuOpen(false)}
+          >
+            Categories
+          </Link>
+          <Link
+            aria-current={isActivePath(pathname, "/story") ? "page" : undefined}
+            className={isActivePath(pathname, "/story") ? "nav-active" : undefined}
+            href="/story"
+            onClick={() => setMenuOpen(false)}
+          >
             Our story
-          </a>
-          <a href="#faq" onClick={() => setMenuOpen(false)}>
-            FAQs
-          </a>
+          </Link>
+          <Link
+            aria-current={isActivePath(pathname, "/track") ? "page" : undefined}
+            className={isActivePath(pathname, "/track") ? "nav-active" : undefined}
+            href="/track"
+            onClick={() => setMenuOpen(false)}
+          >
+            Track an order
+          </Link>
+          {user && (
+            <>
+              <Link
+                aria-current={
+                  isActivePath(pathname, "/orders") ? "page" : undefined
+                }
+                className={
+                  isActivePath(pathname, "/orders") ? "nav-active" : undefined
+                }
+                href="/orders"
+                onClick={() => setMenuOpen(false)}
+              >
+                My orders
+              </Link>
+              <button type="button" onClick={handleSignOut}>
+                Sign out
+              </button>
+            </>
+          )}
         </nav>
-      )} */}
-      <div className="flex items-center gap-8">
-        <form
-          className="search-form"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            jumpToShop();
-          }}
-        >
+      )}
+
+      <div className="header-tools flex items-center gap-3 sm:gap-5 lg:gap-8">
+        <form className="search-form" role="search" onSubmit={searchProducts}>
           <Icon name="search" size={18} />
           <input
             aria-label="Search products"
             placeholder="Search your routine"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (event.target.value) setCategory("All");
-            }}
+            onChange={(event) => setQuery(event.target.value)}
           />
+          <button type="submit" aria-label="Search products">
+            <Icon name="arrow" size={16} />
+          </button>
         </form>
 
         <div className="header-actions">
-          <button
+          <Link
             className="icon-action account-action"
-            //   onClick={() => setPanel("account")}
-            //   aria-label={email ? "Your account" : "Sign in"}
+            href={user ? "/orders" : "/login"}
+            aria-label={user ? `Account for ${user.name}` : "Sign in"}
           >
             <Icon name="user" />
-            {/* <span>{email ? "Account" : "Sign in"}</span> */}
-          </button>
-          {/* <button
-          className="icon-action"
-          onClick={() => setPanel("wishlist")}
-          aria-label={`Wishlist, ${wishlist.length} saved items`}
-        >
-          <span className="icon-with-count">
-            <Icon name="heart" />
-            {wishlist.length > 0 && <i>{wishlist.length}</i>}
-          </span>
-        </button> */}
-          <button
+            <span>{authLoading ? "Account" : user ? user.name : "Sign in"}</span>
+          </Link>
+          {user && (
+            <button
+              className="icon-action hidden sm:inline-flex"
+              type="button"
+              onClick={handleSignOut}
+            >
+              Sign out
+            </button>
+          )}
+          <Link
             className="bag-action"
-            //   onClick={() => setPanel("cart")}
-            //   aria-label={`Shopping bag, ${cartCount} items`}
+            href="/cart"
+            aria-label={`Shopping bag, ${cartCount} items`}
           >
             <Icon name="bag" />
-            {/* <b>{cartCount}</b> */}
+            <span className="hidden md:inline">Bag</span>
+            {cartCount > 0 && <b>{cartCount}</b>}
+          </Link>
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+          >
+            <Icon name={menuOpen ? "close" : "menu"} />
           </button>
-          {/* <button
-          className="mobile-menu-toggle"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          <Icon name={menuOpen ? "close" : "menu"} />
-        </button> */}
         </div>
       </div>
+      {signOutError && (
+        <span className="sr-only" role="alert">
+          {signOutError}
+        </span>
+      )}
     </header>
   );
 }

@@ -77,7 +77,7 @@ function ReviewCard({ review }: { review: typeof reviews[0] }) {
 
 export default function Testimonials() {
   return (
-    <section className="mx-auto max-w-[1260px] pt-[80px]">
+    <section className="mx-auto max-w-[1260px] px-4 pt-14 sm:px-6 sm:pt-20 xl:px-0">
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -101,7 +101,7 @@ export default function Testimonials() {
         </div>
 
         {/* Review Cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {reviews.map((review) => (
             <ReviewCard key={review.id} review={review} />
           ))}
