@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     if (category && product.category.toLowerCase() !== category) return false;
     if (
       search &&
-      !`${product.name} ${product.description} ${product.category}`
+      !`${product.name} ${product.description} ${product.category} ${product.slug}`
         .toLowerCase()
         .includes(search)
     ) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@/lib/catalog";
 import { useStore } from "./store/StoreProvider";
@@ -11,25 +12,36 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="group rounded-[18px] bg-[#f4e9e4] p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-[22px] sm:p-4">
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
-        <Image
-          src={product.image}
-          alt={product.imageAlt}
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          fill
-          sizes="(max-width: 639px) 48vw, (max-width: 1023px) 50vw, 33vw"
-        />
+      <Link
+        aria-label={`View details for ${product.name}`}
+        className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4A0718]"
+        href={`/products/${product.slug}`}
+      >
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
+          <Image
+            src={product.image}
+            alt={product.imageAlt}
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            fill
+            sizes="(max-width: 639px) 48vw, (max-width: 1023px) 50vw, 33vw"
+          />
 
-        {product.badge && (
-          <span className="absolute left-2 top-2 rounded-full bg-[#FFF8E9] px-2 py-1 text-[9px] text-[#4A0718] sm:left-3 sm:top-3 sm:px-3 sm:text-xs">
-            {product.badge}
-          </span>
-        )}
-      </div>
+          {product.badge && (
+            <span className="absolute left-2 top-2 rounded-full bg-[#FFF8E9] px-2 py-1 text-[9px] text-[#4A0718] sm:left-3 sm:top-3 sm:px-3 sm:text-xs">
+              {product.badge}
+            </span>
+          )}
+        </div>
+      </Link>
 
       <div className="pt-3 sm:pt-4">
         <h3 className="line-clamp-1 font-serif text-lg leading-tight text-[#4A0718] sm:text-xl">
-          {product.name}
+          <Link
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0718] hover:underline"
+            href={`/products/${product.slug}`}
+          >
+            {product.name}
+          </Link>
         </h3>
 
         <p className="mt-1 line-clamp-2 min-h-9 text-xs leading-[1.15rem] text-[#77716C] sm:min-h-10 sm:text-sm sm:leading-5">
