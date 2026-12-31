@@ -1,5 +1,13 @@
 # LOWKEY ecommerce demo
 
+## Database setup
+
+Authentication requires a PostgreSQL database. Apply
+`database/migrations/0001_create_demo_auth.sql` once using your database
+provider's SQL editor, then set `DATABASE_URL` in your local environment and in
+Netlify's site environment variables. Netlify Database is not required; use
+any PostgreSQL provider that accepts standard connection strings.
+
 ## Run locally
 
 ```bash
@@ -17,11 +25,9 @@ does not ask for card details and does not charge money. Use the tracking code
 shown in the order details to try the tracking page.
 
 The catalog and order APIs use local seed data. Accounts and sessions are
-stored in Netlify Database (Postgres), using the migration in
-`netlify/database/migrations`. Netlify applies this migration during deploy
-when Netlify Database is enabled for the site. For local development, use
-`netlify dev` with Netlify Database or set `DATABASE_URL` to a PostgreSQL
-database that has the migration applied.
+stored in PostgreSQL, using the migration in `database/migrations`. Netlify
+does not apply this migration automatically; apply it manually before using
+authentication.
 
 Demo orders are still held in server memory and are cleared when the server
 restarts. The bag is saved in the current browser's local storage. Existing

@@ -73,9 +73,11 @@ function getDemoDatabase() {
   if (database) return database;
 
   const connectionString = process.env.DATABASE_URL?.trim();
-  database = connectionString
-    ? getDatabase({ connectionString })
-    : getDatabase();
+  if (!connectionString) {
+    throw new Error("DATABASE_URL must be configured to use authentication.");
+  }
+
+  database = getDatabase({ connectionString });
   return database;
 }
 
