@@ -4,8 +4,8 @@ import {
   scryptSync,
   timingSafeEqual,
 } from "node:crypto";
-import { getDatabase } from "@netlify/database";
 import type { NextRequest, NextResponse } from "next/server";
+import { Pool } from "pg";
 
 export interface DemoUser {
   id: string;
@@ -67,9 +67,9 @@ function createStore(): DemoStore {
 export const demoStore = (globalThis.lowkeyDemoStore ??= createStore());
 export const sessionCookieName = "lowkey_demo_session";
 const sessionMaxAge = 60 * 60 * 24 * 7;
-let database: ReturnType<typeof getDatabase> | undefined;
+let database: Pool | undefined;
 
-function getDemoDatabase() {
+function getDemoDatabase(): Pool {
   if (database) return database;
 
   const connectionString = process.env.DATABASE_URL?.trim();
@@ -77,7 +77,7 @@ function getDemoDatabase() {
     throw new Error("DATABASE_URL must be configured to use authentication.");
   }
 
-  database = getDatabase({ connectionString });
+  database = new Pool({ connectionString });
   return database;
 }
 
@@ -86,30 +86,31 @@ function hashSessionToken(token: string) {
 }
 
 export async function createStoredUser(user: StoredUser) {
-  const rows = await getDemoDatabase().sql<{ id: string }>`
-    INSERT INTO lowkey_demo_users
+  const result = await getDemoDatabase().query<{ id: string }>(
+    `INSERT INTO lowkey_demo_users
       (id, name, email, password_hash, password_salt)
-    VALUES
-      (${user.id}, ${user.name}, ${user.email}, ${user.passwordHash}, ${user.passwordSalt})
+    VALUES ($1, $2, $3, $4, $5)
     ON CONFLICT (email) DO NOTHING
-    RETURNING id
-  `;
-  return rows.length === 1;
+    RETURNING id`,
+    [user.id, user.name, user.email, user.passwordHash, user.passwordSalt],
+  );
+  return result.rowCount === 1;
 }
 
 export async function getStoredUserByEmail(email: string) {
-  const rows = await getDemoDatabase().sql<StoredUser>`
-    SELECT
+  const result = await getDemoDatabase().query<StoredUser>(
+    `SELECT
       id,
       name,
       email,
       password_hash AS "passwordHash",
       password_salt AS "passwordSalt"
     FROM lowkey_demo_users
-    WHERE email = ${email}
-    LIMIT 1
-  `;
-  return rows[0] ?? null;
+    WHERE email = $1
+    LIMIT 1`,
+    [email],
+  );
+  return result.rows[0] ?? null;
 }
 
 export function createPasswordHash(password: string, salt = randomBytes(16).toString("hex")) {
@@ -143,32 +144,36 @@ export async function getCurrentUser(
 
   const tokenHash = hashSessionToken(token);
   const db = getDemoDatabase();
-  const rows = await db.sql<DemoUser>`
-    SELECT users.id, users.name, users.email
+  const result = await db.query<DemoUser>(
+    `SELECT users.id, users.name, users.email
     FROM lowkey_demo_sessions AS sessions
     INNER JOIN lowkey_demo_users AS users ON users.id = sessions.user_id
-    WHERE sessions.token_hash = ${tokenHash}
+    WHERE sessions.token_hash = $1
       AND sessions.expires_at > NOW()
-    LIMIT 1
-  `;
+    LIMIT 1`,
+    [tokenHash],
+  );
 
-  if (rows[0]) return rows[0];
+  if (result.rows[0]) return result.rows[0];
 
-  await db.sql`
-    DELETE FROM lowkey_demo_sessions
-    WHERE token_hash = ${tokenHash}
+  await db.query(
+    `DELETE FROM lowkey_demo_sessions
+    WHERE token_hash = $1
       AND expires_at <= NOW()
-  `;
+    `,
+    [tokenHash],
+  );
   return null;
 }
 
 export async function createSession(response: NextResponse, userId: string) {
   const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + sessionMaxAge * 1000).toISOString();
-  await getDemoDatabase().sql`
-    INSERT INTO lowkey_demo_sessions (token_hash, user_id, expires_at)
-    VALUES (${hashSessionToken(token)}, ${userId}, ${expiresAt})
-  `;
+  const expiresAt = new Date(Date.now() + sessionMaxAge * 1000);
+  await getDemoDatabase().query(
+    `INSERT INTO lowkey_demo_sessions (token_hash, user_id, expires_at)
+    VALUES ($1, $2, $3)`,
+    [hashSessionToken(token), userId, expiresAt],
+  );
   response.cookies.set(sessionCookieName, token, {
     httpOnly: true,
     maxAge: sessionMaxAge,
@@ -184,10 +189,11 @@ export async function deleteSession(
 ) {
   const token = request.cookies.get(sessionCookieName)?.value;
   if (token) {
-    await getDemoDatabase().sql`
-      DELETE FROM lowkey_demo_sessions
-      WHERE token_hash = ${hashSessionToken(token)}
-    `;
+    await getDemoDatabase().query(
+      `DELETE FROM lowkey_demo_sessions
+      WHERE token_hash = $1`,
+      [hashSessionToken(token)],
+    );
   }
   response.cookies.set(sessionCookieName, "", {
     httpOnly: true,
