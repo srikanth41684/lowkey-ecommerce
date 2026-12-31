@@ -17,7 +17,7 @@ export default function HeroSection() {
         </h1>
         <p className="mt-4 max-w-[390px] text-[13px] leading-6 text-[#70645d] sm:mt-5 sm:text-[14px] sm:leading-7">
           Face washes, serums and daily care, chosen to fit your routine — and
-          your real life.
+          your real life
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
